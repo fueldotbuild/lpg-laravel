@@ -145,9 +145,11 @@ class LpgCommand extends Command
     }
 
     /**
-     * Build the initdb command. Encoding and locale are pinned so the cluster
-     * does not inherit SQL_ASCII from a C/POSIX parent environment, which would
-     * make template1 reject `CREATE DATABASE ... ENCODING 'UTF8'`.
+     * Build the initdb command. Encoding is pinned so the cluster does not
+     * inherit SQL_ASCII from a C/POSIX parent environment, which would make
+     * template1 reject `CREATE DATABASE ... ENCODING 'UTF8'`. Locale is left to
+     * the caller's environment so UTF-8 locales keep their collation and case
+     * mapping.
      *
      * @return list<string>
      */
@@ -159,7 +161,6 @@ class LpgCommand extends Command
             '--username='.$username,
             '--auth=trust',
             '--encoding=UTF8',
-            '--locale=C',
             '--no-instructions',
         ];
     }
