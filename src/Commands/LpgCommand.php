@@ -82,13 +82,7 @@ class LpgCommand extends Command
 
         if (! $this->isInitialized($dataDir)) {
             $this->line('Initializing Postgres data directory...');
-            $this->runOrThrow([
-                $initdb,
-                '-D', $dataDir,
-                '--username='.$username,
-                '--auth=trust',
-                '--no-instructions',
-            ], null);
+            $this->runOrThrow(self::initdbCommand($initdb, $dataDir, $username), null);
         }
 
         if ($this->isRunning($pgCtl, $dataDir)) {
@@ -148,6 +142,26 @@ class LpgCommand extends Command
         while (true) {
             sleep(1);
         }
+    }
+
+    /**
+     * Build the initdb command. Encoding and locale are pinned so the cluster
+     * does not inherit SQL_ASCII from a C/POSIX parent environment, which would
+     * make template1 reject `CREATE DATABASE ... ENCODING 'UTF8'`.
+     *
+     * @return list<string>
+     */
+    public static function initdbCommand(string $initdb, string $dataDir, string $username): array
+    {
+        return [
+            $initdb,
+            '-D', $dataDir,
+            '--username='.$username,
+            '--auth=trust',
+            '--encoding=UTF8',
+            '--locale=C',
+            '--no-instructions',
+        ];
     }
 
     private function resolvePort(string $raw, string $fallback): int
